@@ -245,6 +245,16 @@ async function main() {
       const proc = spawn(exe, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` }, stdio: 'ignore' });
       cleanup.push(() => proc.kill());
       cdp = await Cdp.connect(port);
+      // The page shows up on the DevTools port before the app's first navigation has
+      // landed: reloading then reloads about:blank, and every part after it stays there.
+      const loaded = (href) => /^(https?|tauri):/.test(href ?? '');
+      let href;
+      for (let i = 0; i < 120; i++) {
+        href = await cdp.evaluate('location.href').catch(() => null);
+        if (loaded(href)) break;
+        await sleep(250);
+      }
+      if (!loaded(href)) throw new Error(`the desktop app never loaded its page (still on ${href})`);
     } else {
       const { server, port } = await serveSite();
       cleanup.push(() => server.close());
@@ -269,11 +279,13 @@ async function main() {
     for (const part of parts) {
       logs.length = 0;
       await cdp.send('Emulation.clearDeviceMetricsOverride');
+      // Marks the page that's about to go, so the wait below can't take it for the new one.
+      await cdp.evaluate('window.__stale = true').catch(() => {});
       if (url) await cdp.send('Page.navigate', { url });
       else await cdp.send('Page.reload', { ignoreCache: true });
       for (let i = 0; i < 120; i++) {
         await sleep(250);
-        if (await cdp.evaluate(`!!document.querySelector('.dropzone')`).catch(() => false)) break;
+        if (await cdp.evaluate(`!!document.querySelector('.dropzone') && !window.__stale`).catch(() => false)) break;
       }
       await cdp.evaluate(`${setup}\n${scenario}\ntrue`);
       const t0 = Date.now();
