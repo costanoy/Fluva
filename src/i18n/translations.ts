@@ -23,7 +23,7 @@ const pt = {
   'scan.errorTooLarge': 'O documento passou de 50 MB. Escaneie em partes menores.',
   'scan.errorFailed': 'O scanner fechou com um erro ({detail}). Tente de novo.',
   'scan.fileName': 'Documento escaneado {date}',
-  'scan.note': 'botão pra mozinha escanear',
+  'scan.note': 'Botão pra minha mozinha escanear',
   'appDownload.title': 'Baixar o app do Fluva',
   'appDownload.sub': 'Para Android, com scanner de documentos. O Android vai pedir para permitir a instalação.',
   'appDownload.cta': 'Baixar para Android',
