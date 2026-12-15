@@ -6,6 +6,7 @@ import { RisoHeading } from '../components/Logo';
 import { SiteHeader } from '../components/SiteHeader';
 import { useApp } from '../state/AppContext';
 import { t } from '../i18n/translations';
+import { APP_DOWNLOAD_URL, CAN_DOWNLOAD_APP } from '../pdf/scanner';
 import '../styles/empty-state.css';
 
 // A sentinel unlikely to appear in real copy. Splitting the translated
@@ -37,6 +38,12 @@ export function BetaScreen() {
           </ExternalLink>
           {bodyAfter}
         </p>
+        {CAN_DOWNLOAD_APP && (
+          <a className="btn btn-primary" style={{ alignSelf: 'flex-start' }} href={APP_DOWNLOAD_URL} download="Fluva.apk" type="application/vnd.android.package-archive">
+            <Icon name="download" size={18} />
+            {t('appDownload.cta')}
+          </a>
+        )}
         <Button variant="primary" style={{ alignSelf: 'flex-start' }} onClick={() => actions.setScreen('empty')}>
           <Icon name="chevronLeft" size={18} />
           {t('beta.back')}

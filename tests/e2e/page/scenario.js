@@ -949,6 +949,16 @@
     check('Ajustar');
     await window.__qa('viewport', {});
   };
+  // The scan button is Android-app-only; this scenario runs on the website and
+  // the desktop app, where it must not exist.
+  parts.scanner = (R) => {
+    R.ok('start screen is showing', !!document.querySelector('.dropzone'));
+    R.ok('no scan button outside the Android app', !document.querySelector('.scan-card'));
+    R.ok('no app download card outside an Android browser', !document.querySelector('.app-download') && !/Baixar o app do Fluva|Get the Fluva app/.test(document.body.innerText));
+    R.ok('no scan note outside the Android app', !document.querySelector('.scan-note'));
+    R.ok('no "Escanear documento" text on the page', !/Escanear documento|Scan a document/.test(document.body.innerText));
+  };
+
   parts.layoutDesktop = (R) => layout(R, 1440, 900, false);
   parts.layoutLaptop = (R) => layout(R, 1280, 720, false);
   parts.layoutPhone = (R) => layout(R, 390, 844, true);

@@ -7,6 +7,8 @@
   AddType text/javascript .mjs
   AddType application/wasm .wasm
   AddType application/manifest+json .webmanifest
+  # The signed Android app, offered for download on the site.
+  AddType application/vnd.android.package-archive .apk
 </IfModule>
 
 # Vite fingerprints filenames, and pdf.js's runtime files live under a path
@@ -28,6 +30,10 @@
 # - frame-ancestors / X-Frame-Options: no other site can frame the editor
 #   (clickjacking).
 <IfModule mod_headers.c>
+  # New versions of the APK replace it under the same name, so never serve a stale copy.
+  <FilesMatch "\.apk$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
   Header always set Strict-Transport-Security "max-age=31536000"
   Header always set X-Content-Type-Options "nosniff"

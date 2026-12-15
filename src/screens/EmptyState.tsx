@@ -9,6 +9,7 @@ import type { FileRejection } from '../state/appTypes';
 import { formatBytes } from '../pdf/loader';
 import { t, type TranslationKey } from '../i18n/translations';
 import { canEncodeWebp } from '../pdf/render';
+import { APP_DOWNLOAD_URL, CAN_DOWNLOAD_APP, CAN_SCAN, scanDocument, scanError } from '../pdf/scanner';
 import '../styles/empty-state.css';
 
 type ConvertTarget = 'pdf' | 'png' | 'jpg' | 'webp';
@@ -72,6 +73,96 @@ function Alert({ title, body, onClose }: { title: string; body: string; onClose?
         </button>
       )}
     </div>
+  );
+}
+
+/** Android app only: opens the native document scanner; the scanned PDF then
+ * goes through addFiles like any picked file. A separate button, not inside
+ * the dropzone, which is itself a click target for the file picker. */
+function ScanCard() {
+  const { actions } = useApp();
+  const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // The first run makes Google Play download the scanner, which can take a
+  // while: after a beat, say so instead of looking frozen.
+  useEffect(() => {
+    if (!busy) {
+      setSlow(false);
+      return;
+    }
+    const id = window.setTimeout(() => setSlow(true), 2500);
+    return () => window.clearTimeout(id);
+  }, [busy]);
+
+  const start = async () => {
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const file = await scanDocument();
+      if (file) await actions.addFiles([file]);
+    } catch (err) {
+      const { kind, detail } = scanError(err);
+      setError(
+        kind === 'unavailable'
+          ? t('scan.errorUnavailable')
+          : kind === 'download'
+            ? t('scan.errorDownload')
+            : kind === 'tooLarge'
+              ? t('scan.errorTooLarge')
+              : t('scan.errorFailed', { detail: detail || '?' }),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="scan-block">
+      <p className="scan-note">
+        <svg className="scan-note-arrow" width="40" height="34" viewBox="0 0 40 34" fill="none" stroke="var(--ink-pink)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M37 9 C 26 3, 13 7, 12 27" />
+          <path d="M6.5 21.5 L12 28.5 L17.5 21.5" />
+        </svg>
+        <span className="scan-note-text">
+          {t('scan.note')}
+          <Icon name="heart" size={16} className="scan-note-heart" />
+        </span>
+      </p>
+      <button type="button" className="scan-card" disabled={busy} aria-busy={busy} onClick={() => void start()}>
+        <span className="scan-card-icon halftone-pink" aria-hidden="true">
+          <Icon name="scan" size={28} />
+          {busy && <span className="scan-card-beam" />}
+        </span>
+        <span className="scan-card-text">
+          <span className="scan-card-name">{t('scan.title')}</span>
+          <span className="scan-card-sub" aria-live="polite">
+            {busy ? (slow ? t('scan.slow') : t('scan.opening')) : t('scan.sub')}
+          </span>
+        </span>
+        {!busy && <Icon name="chevronRight" size={20} />}
+      </button>
+      {error && <Alert title={t('scan.errorTitle')} body={error} onClose={() => setError(null)} />}
+    </div>
+  );
+}
+
+/** Website on an Android phone only: offers the signed APK. Same look as the
+ * scan card, but a real link so the browser downloads it. */
+function AppDownloadCard() {
+  return (
+    <a className="scan-card app-download" href={APP_DOWNLOAD_URL} download="Fluva.apk" type="application/vnd.android.package-archive">
+      <span className="scan-card-icon halftone-green" aria-hidden="true">
+        <Icon name="download" size={28} />
+      </span>
+      <span className="scan-card-text">
+        <span className="scan-card-name">{t('appDownload.title')}</span>
+        <span className="scan-card-sub">{t('appDownload.sub')}</span>
+      </span>
+      <Icon name="chevronRight" size={20} />
+    </a>
   );
 }
 
@@ -205,6 +296,9 @@ export function EmptyState() {
             </button>
           </div>
         )}
+
+        {CAN_SCAN && <ScanCard />}
+        {CAN_DOWNLOAD_APP && <AppDownloadCard />}
 
         {state.error && <Alert title={t('home.errorTitle')} body={state.error} onClose={actions.clearError} />}
 

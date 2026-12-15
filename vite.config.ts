@@ -92,7 +92,8 @@ export default defineConfig({
         // (robots.txt, sitemap.xml, the OG share image): without this, a
         // visitor whose browser already has the service worker installed
         // gets the app shell back instead of the actual file.
-        navigateFallbackDenylist: [/^\/robots\.txt$/, /^\/sitemap\.xml$/, /^\/og-image\.png$/, /^\/manifest\.webmanifest$/],
+        // The APK too, or it would come back as index.html.
+        navigateFallbackDenylist: [/^\/robots\.txt$/, /^\/sitemap\.xml$/, /^\/og-image\.png$/, /^\/manifest\.webmanifest$/, /\.apk$/],
         // The default patterns skip .mjs — which is what the pdf.js worker is,
         // so the installed app couldn't open a single PDF offline.
         globPatterns: ['**/*.{js,mjs,css,html}'],

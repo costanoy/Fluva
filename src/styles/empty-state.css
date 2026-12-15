@@ -302,6 +302,171 @@
   height: 30px;
 }
 
+/* ---- scanner (só no app Android) */
+
+/* Borda sólida = ação direta; a tracejada da dropzone diz "solte aqui". Sem
+   sombra, para não competir com a dropzone. */
+.scan-card {
+  width: 100%;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Apertado de propósito: em telas de 360 px, "Escanear documento" ainda
+     cabe numa linha. */
+  padding: 14px 12px 14px 14px;
+  text-align: left;
+  font-family: var(--font-body);
+  color: var(--graphite);
+  background: var(--paper-raised);
+  border: 2px solid var(--graphite);
+  border-radius: 20px;
+  cursor: pointer;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.scan-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.scan-block > .alert {
+  margin-top: 12px;
+}
+
+/* Bilhetinho com seta apontando para o botão. A ponta da seta cai no meio
+   do ícone: 30 px de margem + 12 px até a ponta = borda (2) + recuo (14) +
+   metade do ícone (26,5) do card. O texto encolhe um pouco em telas
+   estreitas para caber numa linha e, nas muito estreitas, quebra em duas. */
+.scan-note {
+  align-self: flex-start;
+  max-width: calc(100% - 30px);
+  margin: 0 0 4px 30px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  transform: rotate(-2deg);
+  transform-origin: left bottom;
+  font-family: var(--font-heading);
+  font-size: clamp(14px, calc(2.6vw + 5.4px), 16px);
+  line-height: 1.1;
+  color: var(--ink-pink-text);
+}
+
+.scan-note-text {
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.scan-note-arrow {
+  flex: none;
+  /* Desce além do bilhete até tocar a borda do card. */
+  margin-bottom: -12px;
+  animation: scan-note-nudge 900ms ease-in-out 600ms both;
+}
+
+.scan-note-heart {
+  margin-left: 4px;
+  vertical-align: -1px;
+}
+
+.scan-note-heart path {
+  fill: var(--ink-pink);
+  stroke: var(--ink-pink-text);
+}
+
+@keyframes scan-note-nudge {
+  0%, 100% { transform: translate(0, 0); }
+  25%, 75% { transform: translate(-2px, 3px); }
+  50% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-note-arrow { animation: none; }
+}
+
+a.btn { text-decoration: none; }
+
+.scan-card:active {
+  background: #FFFFFF;
+}
+
+.scan-card:focus-visible {
+  outline: 3px solid var(--ink-pink);
+  outline-offset: 3px;
+}
+
+/* Ocupado, não indisponível: mantém a opacidade cheia. */
+.scan-card:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+.scan-card-icon,
+.scan-card-icon.halftone-pink,
+.scan-card-icon.halftone-green {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: 53px;
+  height: 53px;
+  border-radius: 12px;
+  background-size: 6px 6px;
+  color: var(--graphite);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* O único movimento do recurso: um feixe varrendo o ícone enquanto abre. */
+.scan-card-beam {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--graphite);
+  animation: scan-sweep 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes scan-sweep {
+  from { transform: translateY(0); }
+  to { transform: translateY(39px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-card-beam { display: none; }
+}
+
+.scan-card-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scan-card-name {
+  font-size: 18.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--graphite);
+}
+
+.scan-card-sub {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--graphite-muted);
+}
+
+.scan-card > svg {
+  flex: none;
+}
+
 .dropzone-over {
   overflow: hidden;
   border: 3px solid var(--graphite);
